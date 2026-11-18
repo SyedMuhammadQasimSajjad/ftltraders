@@ -15,16 +15,15 @@ export async function onRequestGet({ env }) {
 
 export async function onRequestPost({ request, env }) {
     try {
-        const { product_id, customer_name, rating, comment } = await request.json();
+        const {product_id, customer_name, rating, comment} = await request.json();
 
         const result = await env.DB.prepare(`
-            INSERT INTO reviews (product_id, customer_name, rating, comment) 
-            VALUES (?, ?, ?, ?) 
-            RETURNING *
+            INSERT INTO reviews (product_id, customer_name, rating, comment)
+            VALUES (?, ?, ?, ?) RETURNING *
         `).bind(product_id, customer_name, rating, comment).first();
 
-        return Response.json(result, { status: 201 });
+        return Response.json(result, {status: 201});
     } catch (err) {
-        return Response.json({ error: "Failed to submit review: " + err.message }, { status: 500 });
+        return Response.json({error: "Failed to submit review: " + err.message}, {status: 500});
     }
 }

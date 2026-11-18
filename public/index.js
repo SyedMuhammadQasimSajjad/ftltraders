@@ -1,4 +1,4 @@
-// 1. Configuration
+
 const STORE_WHATSAPP_NUMBER = "923000708221";
 const STORE_NAME = "FTL Traders";
 
@@ -37,12 +37,12 @@ function resolveProductImage(product) {
     return rawUrl;
 }
 
-// 2. Global State for Products, Cart, & Comparison Engine
+
 let products = [];
 let cart = [];
 let compareList = [];
 
-// 3. DOM Elements
+
 const productGrid = document.getElementById('product-grid');
 const cartCount = document.getElementById('cart-count');
 const cartModal = document.getElementById('cart-modal');
@@ -52,7 +52,7 @@ const cartItemsContainer = document.getElementById('cart-items');
 const totalPriceEl = document.getElementById('total-price');
 const checkoutForm = document.getElementById('checkout-form');
 
-// Slider DOM Elements
+
 const minPriceSlider = document.getElementById('min-price-slider');
 const maxPriceSlider = document.getElementById('max-price-slider');
 const sliderTrack = document.getElementById('slider-track');
@@ -60,7 +60,7 @@ const minPriceDisplay = document.getElementById('min-price-display');
 const maxPriceDisplay = document.getElementById('max-price-display');
 const SLIDER_MAX = 500000;
 
-// Compare UI Elements
+
 const compareBar = document.getElementById('compare-bar');
 const compareCount = document.getElementById('compare-count');
 const compareOpenBtn = document.getElementById('compare-open-btn');
@@ -69,7 +69,7 @@ const compareModal = document.getElementById('compare-modal');
 const closeCompareModal = document.getElementById('close-compare-modal');
 const compareTableBody = document.getElementById('compare-table-body');
 
-// 4. Fetch data from Node.js Backend
+
 async function fetchProducts() {
     try {
         const response = await fetch(`${API_BASE_URL}/api/products`);
@@ -93,7 +93,7 @@ async function fetchProducts() {
     }
 }
 
-// 5. Render Products to the Grid
+
 function renderProducts(productsToRender = products) {
     productGrid.innerHTML = '';
 
@@ -117,16 +117,16 @@ function renderProducts(productsToRender = products) {
         const safeRam = escapeHtml(product.ram);
         const safeImageUrl = escapeHtml(firstImage);
 
-        // Ensure missing categories default gracefully
+
         const safeCategory = escapeHtml(product.category || 'General');
 
-        // Persistent validation status across layout updates
+
         const isAlreadyCompared = compareList.some(p => p.id === product.id) ? 'checked' : '';
 
         card.innerHTML = `
             <div class="absolute top-0 left-1/2 -translate-x-1/2 w-32 h-32 bg-indigo-500/20 rounded-full blur-[50px] opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
             
-            <!-- Contextual Matrix Compare Option -->
+            
             <label class="absolute top-4 right-4 z-30 flex items-center gap-1.5 bg-white/90 dark:bg-neutral-950/80 backdrop-blur-md py-1.5 px-2.5 rounded-xl border border-slate-200 dark:border-white/10 cursor-pointer text-[10px] font-bold text-slate-700 dark:text-neutral-300 select-none shadow-sm">
                 <input type="checkbox" data-compare-id="${product.id}" onchange="toggleCompare(event, ${product.id})" ${isAlreadyCompared} class="compare-checkbox rounded border-slate-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-indigo-500 focus:ring-indigo-500/50 w-3.5 h-3.5 transition-all cursor-pointer">
                 Compare
@@ -140,7 +140,7 @@ function renderProducts(productsToRender = products) {
     </a>
             <div class="p-4 sm:p-6 flex-1 flex flex-col justify-between border-t border-slate-100 dark:border-white/5 bg-slate-50 dark:bg-neutral-950/50 relative z-10">
                 <div>
-                    <!-- CATEGORY TAG ADDED HERE -->
+                  
                     <div class="flex items-center gap-2 mb-3">
                         <span class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-indigo-500 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-500/10 rounded-full border border-indigo-100 dark:border-indigo-500/20">${safeBrand}</span>
                         <span class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-500 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/10 rounded-full border border-emerald-100 dark:border-emerald-500/20">${safeCategory}</span>
@@ -152,7 +152,7 @@ function renderProducts(productsToRender = products) {
                 </div>
                 
                 <div class="flex flex-col mt-auto gap-3 pt-3 border-t border-slate-200/50 dark:border-white/5">
-                    <!-- ADDED: price-font class applied here -->
+                   
                     <span class="text-base sm:text-lg text-slate-900 dark:text-white tracking-tight font-bold price-font">${formatPKR(product.price)}</span>
                     <div class="flex items-center gap-2">
                         <a href="product-detail.html?id=${product.id}" class="flex-1 bg-slate-200 dark:bg-white/5 hover:bg-slate-300 dark:hover:bg-white/10 text-slate-900 dark:text-white text-xs font-semibold py-2.5 rounded-xl transition-all border border-slate-300 dark:border-white/10 text-center">
@@ -169,7 +169,7 @@ function renderProducts(productsToRender = products) {
     });
 }
 
-// 6. Comparison Feature Logical Core
+
 window.toggleCompare = (event, id) => {
     event.stopPropagation();
     const isChecked = event.target.checked;
@@ -188,7 +188,7 @@ window.toggleCompare = (event, id) => {
         compareList = compareList.filter(p => p.id !== id);
     }
 
-    // Sync ALL checkboxes across the entire page
+
     document.querySelectorAll(`.compare-checkbox[data-compare-id="${id}"]`).forEach(cb => {
         cb.checked = isChecked;
     });
@@ -240,7 +240,7 @@ function renderCompareTable() {
     rows.forEach(row => {
         generatedHtml += `<tr class="border-b border-slate-200/80 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-white/5 transition-colors">`;
 
-        // Label column — narrow on mobile, wider at md+
+
         generatedHtml += `<td class="p-1 sm:p-2 md:p-4 align-middle font-bold text-[8px] sm:text-[10px] md:text-xs uppercase tracking-wide text-slate-500 dark:text-neutral-400 bg-slate-100/50 dark:bg-neutral-900/50 break-words">${row.label}</td>`;
 
         compareList.forEach(product => {
@@ -310,7 +310,7 @@ if (compareClearBtn) {
     });
 }
 
-// 7. Cart Logic
+
 window.addToCart = (productId) => {
     const product = products.find(p => p.id === productId);
     if (product) {
@@ -368,7 +368,7 @@ function updateCartUI() {
     totalPriceEl.innerText = formatPKR(total);
 }
 
-// 8. Modal Toggles
+
 cartBtn.addEventListener('click', () => {
     cartModal.classList.remove('hidden');
     cartModal.classList.add('flex');
@@ -384,7 +384,7 @@ cartModal.addEventListener('click', (e) => {
     }
 });
 
-// 9. Generate WhatsApp Order Message
+
 checkoutForm.addEventListener('submit', (e) => {
     e.preventDefault();
 
@@ -417,7 +417,7 @@ checkoutForm.addEventListener('submit', (e) => {
     window.open(`https://wa.me/${STORE_WHATSAPP_NUMBER}?text=${encodedMessage}`, '_blank');
 });
 
-// 10. Unified Filter, Search, and Sort Engine
+
 const searchInput = document.getElementById('search-input');
 const sortSelect = document.getElementById('sort-select');
 const applyFiltersBtn = document.getElementById('apply-filters');
@@ -468,11 +468,11 @@ function filterAndSortProducts() {
     const maxPrice = parseInt(maxPriceSlider ? maxPriceSlider.value : SLIDER_MAX);
     const isMaxInfinity = maxPrice >= SLIDER_MAX;
 
-    // Get the current active category from the pill
+
     const activeCategoryLabel = categoryPill.classList.contains('flex') ? categoryPillLabel.innerText : null;
 
     let processedProducts = products.filter(product => {
-        // 1. Existing Filters
+
         const matchesBrand = selectedBrands.length === 0 || selectedBrands.some(v => includesLoose(product.brand, v));
         const matchesCPU = selectedCPUs.length === 0 || selectedCPUs.some(v => includesLoose(product.cpu, v));
         const matchesRAM = selectedRAMs.length === 0 || selectedRAMs.some(v => includesLoose(product.ram, v));
@@ -487,13 +487,13 @@ function filterAndSortProducts() {
             includesLoose(product.cpu, searchQuery) ||
             includesLoose(product.description, searchQuery);
 
-        // 2. New Exact Database Category Match
+
         const matchesCategory = !activeCategoryLabel || product.category === getCategoryKeyByLabel(activeCategoryLabel);
 
         return matchesBrand && matchesCPU && matchesRAM && matchesStorage && matchesSearch && matchesPrice && matchesCategory;
     });
 
-    // 3. Sorting
+
     const sortValue = sortSelect.value;
     if (sortValue === "price-low") {
         processedProducts.sort((a, b) => a.price - b.price);
@@ -524,7 +524,7 @@ clearFiltersBtn.addEventListener('click', () => {
     renderProducts(products);
 });
 
-// 11. Categories & Gaming Showcase
+
 const categoryLabels = {
     business: 'Business Laptops',
     budget: 'Student & Budget Laptops',
@@ -549,7 +549,7 @@ function hideCategoryPill() {
 }
 
 function applyCategory(categoryKey) {
-    // Clear all existing checkbox filters when clicking a main category pill
+
     document.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
     searchInput.value = '';
     sortSelect.value = 'default';
@@ -559,7 +559,7 @@ function applyCategory(categoryKey) {
         updateSliderUI();
     }
 
-    // Set UI Pill and trigger standard filter
+
     showCategoryPill(categoryLabels[categoryKey] || categoryKey);
     filterAndSortProducts();
 
@@ -577,7 +577,7 @@ if (clearCategoryPillBtn) {
     });
 }
 
-// 12. Mobile Filter Toggle
+
 const mobileFilterToggle = document.getElementById('mobile-filter-toggle');
 const filterContent = document.getElementById('filter-content');
 const filterChevron = document.getElementById('filter-chevron');
@@ -589,7 +589,7 @@ if (mobileFilterToggle) {
     });
 }
 
-// 13. Theme Switcher Logic
+
 const themeToggleBtn = document.getElementById('theme-toggle');
 const themeIcon = document.getElementById('theme-icon');
 
@@ -608,12 +608,12 @@ themeToggleBtn.addEventListener('click', () => {
     localStorage.setItem('theme', isDark ? 'dark' : 'light');
 });
 
-// Helper to reverse map UI label to DB Key
+
 function getCategoryKeyByLabel(label) {
     return Object.keys(categoryLabels).find(key => categoryLabels[key] === label) || null;
 }
 
-// Initialize the app
+
 updateSliderUI();
 fetchProducts();
 updateCartUI();

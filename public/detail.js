@@ -1,4 +1,4 @@
-// 1. Configuration & Global State
+
 const STORE_WHATSAPP_NUMBER = "923000708221";
 const STORE_NAME = "FTL Traders";
 
@@ -9,7 +9,7 @@ let currentGallery = [];
 let currentGalleryIndex = 0;
 let currentProduct = null;
 
-// INSTANT SEO PRE-INJECTION (Fires immediately to prevent Google duplicate canonical warnings)
+
 const initialProductId = productId;
 if (initialProductId) {
     const instantUrl = `https://ftltraders.com/product-detail.html?id=${initialProductId}`;
@@ -38,7 +38,7 @@ function formatPKR(price) {
     }).format(price);
 }
 
-// 2. Fetch and Render Reviews
+
 async function fetchAndRenderReviews() {
     try {
         const response = await fetch(`${API_BASE_URL}/api/reviews/${productId}`);
@@ -89,7 +89,7 @@ async function fetchAndRenderReviews() {
     }
 }
 
-// 3. Fetch and Render Product Details
+
 async function loadProductDetails() {
     try {
         const response = await fetch(`${API_BASE_URL}/api/products`);
@@ -114,7 +114,7 @@ async function loadProductDetails() {
             const storageEl = document.getElementById('detail-storage');
             if (storageEl) storageEl.innerText = product.storage || "N/A";
 
-            // Gallery logic
+
             try {
                 if (typeof product.media_url === 'string' && product.media_url.trim().startsWith('[')) {
                     currentGallery = JSON.parse(product.media_url);
@@ -134,7 +134,7 @@ async function loadProductDetails() {
                 imgEl.src = currentGallery[0].url;
             }
 
-            // GENERATE FULL SPECIFICATIONS MATRIX TABLE
+
             const specsTableBody = document.getElementById('detail-specs-table-body');
             if (specsTableBody) {
                 const specDefinitions = [
@@ -175,14 +175,14 @@ async function loadProductDetails() {
                 `).join('');
             }
 
-            // Inject Dynamic Notes/Description below table
+
             const notesElement = document.getElementById('detail-additional-notes');
             if (notesElement) {
                 const safeDescription = escapeHtml(product.description || "No additional custom notes specified by seller.");
                 notesElement.innerHTML = `<p class="whitespace-pre-line">${safeDescription}</p>`;
             }
 
-            // Inject SEO and Schema metadata
+
             injectSEOData(product, currentGallery);
 
             fetchAndRenderReviews();
@@ -206,7 +206,7 @@ async function loadProductDetails() {
     }
 }
 
-// 4. Gallery Navigation (Main Page)
+
 window.changeGalleryImage = (direction) => {
     if (currentGallery.length <= 1) return;
     currentGalleryIndex = (currentGalleryIndex + direction + currentGallery.length) % currentGallery.length;
@@ -216,7 +216,7 @@ window.changeGalleryImage = (direction) => {
     }
 };
 
-// --- LIGHTBOX ZOOM & NEXT/PREV GALLERY POPUP LOGIC ---
+
 document.addEventListener('DOMContentLoaded', () => {
     const mainProductImage = document.getElementById('detail-image');
     const lightboxModal = document.getElementById('image-lightbox');
@@ -226,7 +226,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const nextBtn = document.getElementById('next-lightbox');
 
     if (mainProductImage && lightboxModal) {
-        // Open lightbox with all gallery images starting from the currently active index
+
         mainProductImage.addEventListener('click', () => {
             if (currentGallery.length === 0) return;
 
@@ -246,7 +246,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (currentGallery.length === 0) return;
             currentGalleryIndex = (currentGalleryIndex + 1) % currentGallery.length;
             lightboxImg.src = currentGallery[currentGalleryIndex].url;
-            // Sync main page view as well
+
             mainProductImage.src = currentGallery[currentGalleryIndex].url;
         };
 
@@ -254,21 +254,21 @@ document.addEventListener('DOMContentLoaded', () => {
             if (currentGallery.length === 0) return;
             currentGalleryIndex = (currentGalleryIndex - 1 + currentGallery.length) % currentGallery.length;
             lightboxImg.src = currentGallery[currentGalleryIndex].url;
-            // Sync main page view as well
+
             mainProductImage.src = currentGallery[currentGalleryIndex].url;
         };
 
-        // Event Listeners
+
         closeLightboxBtn.addEventListener('click', closeLightbox);
         nextBtn.addEventListener('click', (e) => { e.stopPropagation(); showNextLightboxImage(); });
         prevBtn.addEventListener('click', (e) => { e.stopPropagation(); showPrevLightboxImage(); });
 
-        // Close on clicking backdrop
+
         lightboxModal.addEventListener('click', (e) => {
             if (e.target === lightboxModal) closeLightbox();
         });
 
-        // Keyboard navigation (Escape, Left/Right Arrows)
+
         document.addEventListener('keydown', (e) => {
             if (lightboxModal.classList.contains('hidden')) return;
 
@@ -279,7 +279,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 
-// 5. Theme Switcher
+
 const themeToggleBtn = document.getElementById('theme-toggle');
 if (themeToggleBtn) {
     themeToggleBtn.addEventListener('click', () => {
@@ -288,7 +288,7 @@ if (themeToggleBtn) {
     });
 }
 
-// 6. Review Form Submission
+
 const reviewForm = document.getElementById('review-form');
 if (reviewForm) {
     reviewForm.addEventListener('submit', async (e) => {
@@ -338,7 +338,7 @@ if (reviewForm) {
     });
 }
 
-// 7. WhatsApp "Order" Button
+
 const directBuyBtn = document.getElementById('direct-buy-btn');
 if (directBuyBtn) {
     directBuyBtn.addEventListener('click', () => {
@@ -356,7 +356,7 @@ if (directBuyBtn) {
     });
 }
 
-// --- DYNAMIC SEO & SCHEMA INJECTION ---
+
 function injectSEOData(product, gallery) {
     const pageTitle = `${product.title} Price in Pakistan | FTL Traders`;
     const pageDesc = product.description ? product.description.substring(0, 150) + "..." : `Buy the ${product.title} at wholesale price from FTL Traders.`;
@@ -395,5 +395,5 @@ function injectSEOData(product, gallery) {
     document.head.appendChild(script);
 }
 
-// 8. Initialize
+
 loadProductDetails();

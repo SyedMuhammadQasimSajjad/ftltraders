@@ -14,7 +14,7 @@ export async function onRequestPost({ request, env }) {
     try {
         const data = await request.json();
 
-        // Format gallery JSON string if media_url is provided as an object/array
+
         const galleryData = typeof data.media_url === 'object' ? JSON.stringify(data.media_url) : data.media_url;
 
         await env.DB.prepare(`

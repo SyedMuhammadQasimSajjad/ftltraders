@@ -6,7 +6,6 @@ export async function onRequestGet({ env, params }) {
         if (!product) {
             return Response.json({ error: "Product not found" }, { status: 404 });
         }
-
         return Response.json(product);
     } catch (err) {
         return Response.json({ error: "Server error fetching product: " + err.message }, { status: 500 });

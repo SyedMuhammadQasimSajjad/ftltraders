@@ -5,7 +5,6 @@ export async function onRequestGet({ env, params }) {
         const { results } = await env.DB.prepare(
             "SELECT * FROM reviews WHERE product_id = ? ORDER BY created_at DESC"
         ).bind(productId).all();
-
         return Response.json(results);
     } catch (err) {
         return Response.json({ error: "Failed to fetch reviews: " + err.message }, { status: 500 });
