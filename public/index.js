@@ -1,6 +1,17 @@
-
 const STORE_WHATSAPP_NUMBER = "923000708221";
 const STORE_NAME = "FTL Traders";
+
+const NON_LAPTOP_CATEGORIES = new Set([
+    'accessories',
+    'projectors',
+    'printers',
+    'lcd-monitors',
+    'led-monitors',
+    'curved-led-monitors',
+    'gaming-led-monitors',
+    'desktop-pcs',
+    'gaming-pcs'
+]);
 
 function escapeHtml(str) {
     if (str === null || str === undefined) return '';
@@ -76,10 +87,12 @@ async function fetchProducts() {
         if (!response.ok) throw new Error('Network response was not ok');
 
         const data = await response.json();
-        products = data.map(product => ({
-            ...product,
-            price: parseFloat(product.price)
-        }));
+        products = data
+            .filter(product => !NON_LAPTOP_CATEGORIES.has((product.category || '').toLowerCase()))
+            .map(product => ({
+                ...product,
+                price: parseFloat(product.price)
+            }));
 
         renderProducts(products);
 
@@ -117,9 +130,7 @@ function renderProducts(productsToRender = products) {
         const safeRam = escapeHtml(product.ram);
         const safeImageUrl = escapeHtml(firstImage);
 
-
         const safeCategory = escapeHtml(product.category || 'General');
-
 
         const isAlreadyCompared = compareList.some(p => p.id === product.id) ? 'checked' : '';
 
@@ -188,7 +199,6 @@ window.toggleCompare = (event, id) => {
         compareList = compareList.filter(p => p.id !== id);
     }
 
-
     document.querySelectorAll(`.compare-checkbox[data-compare-id="${id}"]`).forEach(cb => {
         cb.checked = isChecked;
     });
@@ -239,8 +249,6 @@ function renderCompareTable() {
 
     rows.forEach(row => {
         generatedHtml += `<tr class="border-b border-slate-200/80 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-white/5 transition-colors">`;
-
-
         generatedHtml += `<td class="p-1 sm:p-2 md:p-4 align-middle font-bold text-[8px] sm:text-[10px] md:text-xs uppercase tracking-wide text-slate-500 dark:text-neutral-400 bg-slate-100/50 dark:bg-neutral-900/50 break-words">${row.label}</td>`;
 
         compareList.forEach(product => {
@@ -274,6 +282,7 @@ function renderCompareTable() {
 
     compareTableBody.innerHTML = generatedHtml;
 }
+
 function updateCompareBarUI() {
     if (!compareBar || !compareCount) return;
 
@@ -287,6 +296,7 @@ function updateCompareBarUI() {
         compareBar.classList.remove('flex');
     }
 }
+
 if (compareOpenBtn) {
     compareOpenBtn.addEventListener('click', () => {
         renderCompareTable();
@@ -355,7 +365,6 @@ function updateCartUI() {
                         </span>
                     </div>
                     <div class="text-right flex flex-col items-end">
-                        <!-- ADDED: price-font class applied here -->
                         <span class="text-lg font-bold text-white block mb-2 price-font">${formatPKR(item.price)}</span>
                         <button onclick="removeFromCart(${index})" class="text-[10px] font-bold uppercase tracking-wider text-red-400 hover:text-red-300 bg-red-500/10 hover:bg-red-500/20 px-2.5 py-1 rounded transition-colors flex items-center gap-1">
                             <i class="fas fa-trash-alt"></i> Remove
@@ -468,11 +477,9 @@ function filterAndSortProducts() {
     const maxPrice = parseInt(maxPriceSlider ? maxPriceSlider.value : SLIDER_MAX);
     const isMaxInfinity = maxPrice >= SLIDER_MAX;
 
-
     const activeCategoryLabel = categoryPill.classList.contains('flex') ? categoryPillLabel.innerText : null;
 
     let processedProducts = products.filter(product => {
-
         const matchesBrand = selectedBrands.length === 0 || selectedBrands.some(v => includesLoose(product.brand, v));
         const matchesCPU = selectedCPUs.length === 0 || selectedCPUs.some(v => includesLoose(product.cpu, v));
         const matchesRAM = selectedRAMs.length === 0 || selectedRAMs.some(v => includesLoose(product.ram, v));
@@ -487,12 +494,10 @@ function filterAndSortProducts() {
             includesLoose(product.cpu, searchQuery) ||
             includesLoose(product.description, searchQuery);
 
-
         const matchesCategory = !activeCategoryLabel || product.category === getCategoryKeyByLabel(activeCategoryLabel);
 
         return matchesBrand && matchesCPU && matchesRAM && matchesStorage && matchesSearch && matchesPrice && matchesCategory;
     });
-
 
     const sortValue = sortSelect.value;
     if (sortValue === "price-low") {
@@ -530,7 +535,7 @@ const categoryLabels = {
     budget: 'Student & Budget Laptops',
     gaming: 'Gaming Laptops',
     apple: 'Apple / MacBook',
-    general: 'General Laptops' // <-- NEW CATEGORY ADDED
+    general: 'General Laptops'
 };
 
 const categoryPill = document.getElementById('category-pill');
@@ -549,7 +554,6 @@ function hideCategoryPill() {
 }
 
 function applyCategory(categoryKey) {
-
     document.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
     searchInput.value = '';
     sortSelect.value = 'default';
@@ -558,7 +562,6 @@ function applyCategory(categoryKey) {
         maxPriceSlider.value = SLIDER_MAX;
         updateSliderUI();
     }
-
 
     showCategoryPill(categoryLabels[categoryKey] || categoryKey);
     filterAndSortProducts();
