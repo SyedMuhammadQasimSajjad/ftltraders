@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FTL Traders | Accessories &amp; Tech Gadgets</title>
 
-    <meta name="description" content="Shop gaming headsets, wireless earbuds, power banks, fast chargers, smartwatches, cables, and laptop stands at FTL Traders Pakistan with Cash on Delivery.">
-    <meta name="keywords" content="laptop accessories Pakistan, wireless earbuds, power banks, fast chargers, gaming headsets, FTL Traders">
+    <meta name="description" content="Shop gaming headsets, wireless earbuds, power banks, fast chargers, smartwatches, cables, mouse, keyboards, bags, and laptop stands at FTL Traders Pakistan with Cash on Delivery.">
+    <meta name="keywords" content="laptop accessories Pakistan, wireless earbuds, power banks, fast chargers, gaming headsets, mouse, keyboard, FTL Traders">
     <link rel="canonical" href="ftltraders.com/accessories.html">
     <link rel="icon" type="image/jpeg" href="/logo.jpeg?v=2">
 
@@ -52,6 +52,7 @@
         <nav class="hidden md:flex items-center gap-6">
             <a href="/" class="text-sm font-semibold text-slate-600 dark:text-neutral-300 hover:text-sky-500 dark:hover:text-sky-400 transition-colors">Laptops</a>
             <a href="/accessories.html" class="text-sm font-semibold text-sky-600 dark:text-sky-400">Accessories &amp; Gadgets</a>
+            <a href="/hardware.html" class="text-sm font-semibold text-slate-600 dark:text-neutral-300 hover:text-sky-500 dark:hover:text-sky-400 transition-colors">Hardware</a>
         </nav>
         <div class="flex items-center gap-3">
             <a href="/" class="md:hidden px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-neutral-300">
@@ -77,7 +78,7 @@
             Accessories &amp; <span class="text-sky-500">Tech Gadgets</span>
         </h2>
         <p class="mt-3 text-sm sm:text-base text-slate-600 dark:text-neutral-400 max-w-2xl mx-auto">
-            Original earbuds, gaming headsets, fast chargers, power banks, smartwatches, cables, and laptop stands — with Cash on Delivery nationwide.
+            Original mouse, keyboards, earbuds, gaming headsets, fast chargers, power banks, smartwatches, cables, bags, and laptop stands — with Cash on Delivery nationwide.
         </p>
     </div>
 </section>
@@ -181,6 +182,7 @@
         <p>&copy; <span class="footer-year">2026</span> FTL Traders. All rights reserved.</p>
         <div class="flex items-center gap-4">
             <a href="/" class="hover:text-sky-500 transition-colors">Laptops</a>
+            <a href="/hardware.html" class="hover:text-sky-500 transition-colors">Hardware</a>
             <a href="https://wa.me/923000708221" target="_blank" rel="noopener noreferrer" class="hover:text-[#25D366] transition-colors">WhatsApp Support</a>
         </div>
     </div>
@@ -192,42 +194,17 @@
     const STORE_NAME = "FTL Traders";
     const CART_KEY = "ftl_cart";
 
-    const SUBCAT_LABELS = {
-        'all': 'All Accessories',
-        'mouse': 'Mouse',
-        'keyboard': 'Keyboards',
-        'mouse-keyboard-combo': 'Combos',
-        'mousepad': 'Mousepads',
-        'controller': 'Controllers',
-        'webcam': 'Webcams',
-        'graphics-card': 'Graphics Cards',
-        'ram': 'RAM',
-        'ssd-storage': 'SSD & Storage',
-        'motherboard': 'Motherboards',
-        'processor': 'Processors',
-        'power-supply': 'Power Supplies',
-        'casing': 'PC Casings',
-        'monitor': 'Monitors',
-        'gaming-headset': 'Gaming Headsets',
-        'wired-earphones': 'Wired Earphones',
-        'wireless-earbuds': 'Wireless Earbuds',
-        'anc-wireless-earbuds': 'ANC Earbuds',
-        'speaker': 'Speakers',
-        'smartwatch': 'Smartwatches',
-        'power-bank': 'Power Banks',
-        'magsafe-power-bank': 'MagSafe Power Banks',
-        'laptop-power-bank': 'Laptop Power Banks',
-        'fast-charger': 'Fast Chargers',
-        'laptop-charger': 'Laptop Chargers',
-        'cable': 'Cables',
-        'usb-hub': 'USB Hubs',
-        'laptop-bag': 'Laptop Bags',
-        'cooling-pad': 'Cooling Pads',
-        'laptop-stand': 'Laptop Stands',
-        'laptop-stand-hub': 'Stands & Hubs',
-        'sim-adapter': 'SIM Adapters',
-        'other': 'Other'
-    };
+    const CORE_PILLS = [
+        { key: 'all', label: 'All Accessories', matches: [] },
+        { key: 'peripherals', label: 'Mouse & Keyboards', matches: ['mouse', 'keyboard', 'mouse-keyboard-combo', 'mousepad', 'keyboards-mice'] },
+        { key: 'audio', label: 'Headsets & Audio', matches: ['gaming-headset', 'wired-earphones', 'wireless-earbuds', 'anc-wireless-earbuds', 'speaker'] },
+        { key: 'power', label: 'Chargers & Power Banks', matches: ['fast-charger', 'laptop-charger', 'power-bank', 'magsafe-power-bank', 'laptop-power-bank', 'chargers-adapters'] },
+        { key: 'cables', label: 'Cables & Hubs', matches: ['cable', 'usb-hub', 'sim-adapter'] },
+        { key: 'stands', label: 'Stands & Cooling', matches: ['laptop-stand', 'laptop-stand-hub', 'cooling-pad'] },
+        { key: 'bags', label: 'Bags & Sleeves', matches: ['laptop-bag'] },
+        { key: 'smartwatch', label: 'Smartwatches', matches: ['smartwatch'] },
+        { key: 'gaming-gear', label: 'Webcams & Controllers', matches: ['webcam', 'controller'] }
+    ];
 
     const NO_IMAGE_SVG = 'data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22400%22%20style%3D%22background%3A%23222%22%3E%3Ctext%20fill%3D%22%23fff%22%20y%3D%2250%25%22%20x%3D%2250%25%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2220px%22%3ENo%20Image%3C%2Ftext%3E%3C%2Fsvg%3E';
 
@@ -289,10 +266,6 @@
         }
     }
 
-    function formatSubcatLabel(key) {
-        return SUBCAT_LABELS[key] || key.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
-    }
-
     window.addToCart = (id) => {
         const item = allAccessories.find(p => String(p.id) === String(id));
         if (!item) return;
@@ -340,10 +313,12 @@
         } else {
             cart.forEach((item, index) => {
                 total += Number(item.price) || 0;
-                const isAccessory = (item.category || '').toLowerCase() === 'accessories';
-                const iconClass = isAccessory ? 'fa-headphones' : 'fa-laptop';
-                const metaText = isAccessory
-                    ? escapeHtml(item.brand || 'Accessory')
+                const cat = (item.category || '').toLowerCase();
+                const isAccessory = cat === 'accessories';
+                const isHardware = cat === 'hardware';
+                const iconClass = isAccessory ? 'fa-headphones' : (isHardware ? 'fa-microchip' : 'fa-laptop');
+                const metaText = (isAccessory || isHardware)
+                    ? escapeHtml(item.brand || (isHardware ? 'Hardware' : 'Accessory'))
                     : `${escapeHtml(item.cpu)} • ${escapeHtml(item.ram)} • ${escapeHtml(item.storage)}`;
 
                 cartItemsContainer.innerHTML += `
@@ -427,26 +402,22 @@
     }
 
     function renderPills() {
-        const counts = allAccessories.reduce((acc, p) => {
-            const key = (p.sub_category || 'other').toLowerCase();
-            acc[key] = (acc[key] || 0) + 1;
-            return acc;
-        }, {});
-
-        const keys = ['all', ...Object.keys(counts).sort()];
         const container = document.getElementById('subcat-pills');
 
-        container.innerHTML = keys.map(k => {
-            const count = k === 'all' ? allAccessories.length : counts[k];
-            const isActive = activeSubcat === k;
+        container.innerHTML = CORE_PILLS.map(pill => {
+            const count = pill.key === 'all'
+                ? allAccessories.length
+                : allAccessories.filter(p => pill.matches.includes((p.sub_category || '').toLowerCase())).length;
+            const isActive = activeSubcat === pill.key;
+
             return `
-            <button type="button" data-subcat="${escapeHtml(k)}"
+            <button type="button" data-subcat="${escapeHtml(pill.key)}"
                 class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-all ${
                 isActive
                     ? 'bg-sky-600 text-white border-sky-600 shadow-md shadow-sky-600/20'
                     : 'bg-slate-50 dark:bg-neutral-900/50 text-slate-700 dark:text-neutral-300 border-slate-200 dark:border-white/10 hover:border-sky-500'
             }">
-                ${escapeHtml(formatSubcatLabel(k))} <span class="opacity-75">(${count})</span>
+                ${escapeHtml(pill.label)} <span class="opacity-75">(${count})</span>
             </button>
         `;
         }).join('');
@@ -464,10 +435,11 @@
         const search = document.getElementById('search-input').value.toLowerCase().trim();
         const brand = document.getElementById('brand-filter').value;
         const sort = document.getElementById('sort-select').value;
+        const activePill = CORE_PILLS.find(x => x.key === activeSubcat);
 
         let list = allAccessories.filter(p => {
             const subKey = (p.sub_category || 'other').toLowerCase();
-            const matchSub = activeSubcat === 'all' || subKey === activeSubcat;
+            const matchSub = activeSubcat === 'all' || (activePill && activePill.matches.includes(subKey));
             const matchBrand = brand === 'all' || (p.brand || '').trim() === brand;
             const matchSearch = !search ||
                 (p.title || '').toLowerCase().includes(search) ||
