@@ -1,3 +1,60 @@
+const ALLOWED_CATEGORIES = new Set([
+    "laptop",
+    "business",
+    "gaming",
+    "student",
+    "ultrabook",
+    "workstation",
+    "accessories",
+    "projectors",
+    "printers",
+    "lcd-monitors",
+    "led-monitors",
+    "curved-led-monitors",
+    "gaming-led-monitors",
+    "desktop-pcs",
+    "gaming-pcs",
+]);
+
+function normalizeSpecsJson(specs) {
+    if (specs === undefined) return undefined;
+    if (specs === null) return null;
+    if (Array.isArray(specs)) return JSON.stringify(specs);
+    if (typeof specs === "string") {
+        const trimmed = specs.trim();
+        if (!trimmed) return null;
+        try {
+            const parsed = JSON.parse(trimmed);
+            return Array.isArray(parsed) ? JSON.stringify(parsed) : JSON.stringify([trimmed]);
+        } catch {
+            const lines = trimmed
+                .split(/\r?\n|•/)
+                .map((s) => s.trim())
+                .filter(Boolean);
+            return JSON.stringify(lines);
+        }
+    }
+    return JSON.stringify(specs);
+}
+
+function serializeProduct(row) {
+    let specs = [];
+    if (row.specs_json) {
+        try {
+            const parsed = JSON.parse(row.specs_json);
+            specs = Array.isArray(parsed) ? parsed : [];
+        } catch {
+            specs = [];
+        }
+    }
+    return {
+        ...row,
+        specs,
+        cod_available: Boolean(row.cod_available),
+        is_featured_gadget: Boolean(row.is_featured_gadget),
+    };
+}
+
 export async function onRequestGet({ env, params }) {
     try {
         const id = params.id;
@@ -6,7 +63,7 @@ export async function onRequestGet({ env, params }) {
         if (!product) {
             return Response.json({ error: "Product not found" }, { status: 404 });
         }
-        return Response.json(product);
+        return Response.json(serializeProduct(product));
     } catch (err) {
         return Response.json({ error: "Server error fetching product: " + err.message }, { status: 500 });
     }
@@ -17,14 +74,32 @@ export async function onRequestPut({ request, env, params }) {
         const id = params.id;
         const data = await request.json();
 
-        const galleryData = data.media_url !== undefined
-            ? (typeof data.media_url === 'object' ? JSON.stringify(data.media_url) : data.media_url)
-            : undefined;
+        if (data.category !== undefined && !ALLOWED_CATEGORIES.has(data.category)) {
+            return Response.json({ error: `Invalid category: ${data.category}` }, { status: 400 });
+        }
+
+        const galleryData =
+            data.media_url !== undefined
+                ? typeof data.media_url === "object"
+                    ? JSON.stringify(data.media_url)
+                    : data.media_url
+                : undefined;
+
+        const specsJson = normalizeSpecsJson(data.specs_json !== undefined ? data.specs_json : data.specs);
+
+        const warrantyValue = data.warranty !== undefined ? data.warranty : data.warranty_type;
+        const warrantyTypeValue = data.warranty_type !== undefined ? data.warranty_type : data.warranty;
 
         const fieldsMapping = {
             title: data.title,
             brand: data.brand,
-            price: data.price,
+            price: data.price !== undefined ? Number(data.price) : undefined,
+            original_price:
+                data.original_price !== undefined
+                    ? data.original_price === "" || data.original_price === null
+                        ? null
+                        : Number(data.original_price)
+                    : undefined,
             cpu: data.cpu,
             cpu_cores: data.cpu_cores,
             gpu: data.gpu,
@@ -47,16 +122,30 @@ export async function onRequestPut({ request, env, params }) {
             weight: data.weight,
             material: data.material,
             condition: data.condition,
-            warranty: data.warranty,
+            warranty: warrantyValue,
+            warranty_type: warrantyTypeValue,
             category: data.category,
+            sub_category: data.sub_category,
+            screen_size: data.screen_size,
+            stock_status: data.stock_status,
+            specs_json: specsJson,
+            is_featured_gadget:
+                data.is_featured_gadget !== undefined ? (data.is_featured_gadget ? 1 : 0) : undefined,
+            cod_available:
+                data.cod_available !== undefined
+                    ? data.cod_available === false || data.cod_available === 0
+                        ? 0
+                        : 1
+                    : undefined,
+            delivery_window: data.delivery_window,
             media_url: galleryData,
-            description: data.description
+            media_type: data.media_type,
+            description: data.description,
         };
 
         const updates = [];
         const values = [];
 
-        // Build SQL dynamically for provided fields
         for (const [key, value] of Object.entries(fieldsMapping)) {
             if (value !== undefined) {
                 updates.push(`${key} = ?`);
@@ -69,13 +158,13 @@ export async function onRequestPut({ request, env, params }) {
         }
 
         values.push(id);
-        const query = `UPDATE products SET ${updates.join(', ')} WHERE id = ?`;
+        const query = `UPDATE products SET ${updates.join(", ")} WHERE id = ?`;
 
         await env.DB.prepare(query).bind(...values).run();
 
         return Response.json({ message: "Product updated successfully" });
     } catch (err) {
-        return Response.json({ error: 'Server error updating product: ' + err.message }, { status: 500 });
+        return Response.json({ error: "Server error updating product: " + err.message }, { status: 500 });
     }
 }
 
@@ -87,6 +176,6 @@ export async function onRequestDelete({ env, params }) {
 
         return Response.json({ message: "Product deleted successfully" });
     } catch (err) {
-        return Response.json({ error: 'Server error deleting product: ' + err.message }, { status: 500 });
+        return Response.json({ error: "Server error deleting product: " + err.message }, { status: 500 });
     }
 }
