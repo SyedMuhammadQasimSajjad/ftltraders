@@ -12,9 +12,13 @@
 <div class="max-w-6xl mx-auto space-y-12">
 
   <div>
-    <div class="flex items-center justify-between mb-8">
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
       <h1 class="text-3xl font-extrabold text-white">Manage <span class="text-indigo-500">Products</span></h1>
-      <a href="admin.html" class="bg-white/5 hover:bg-white/10 px-4 py-2 rounded-lg text-sm">Add New Product</a>
+      <div class="flex flex-wrap items-center gap-3">
+        <a href="accessories.html" class="text-sm text-neutral-400 hover:text-white transition-colors">Accessories &rarr;</a>
+        <a href="hardware.html" class="text-sm text-neutral-400 hover:text-white transition-colors">Hardware &rarr;</a>
+        <a href="admin.html" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-lg text-sm font-semibold transition-colors">Add New Product</a>
+      </div>
     </div>
 
     <div class="bg-neutral-900/50 rounded-2xl border border-white/5 overflow-hidden">
@@ -22,17 +26,15 @@
         <thead class="bg-black/20 text-white uppercase text-xs font-bold">
         <tr>
           <th class="p-4">Title</th>
+          <th class="p-4">Category</th>
           <th class="p-4">Price</th>
           <th class="p-4 text-center">Actions</th>
         </tr>
         </thead>
-        <tbody id="product-table-body">
-
-        </tbody>
+        <tbody id="product-table-body"></tbody>
       </table>
     </div>
   </div>
-
 
   <div>
     <div class="flex items-center justify-between mb-8">
@@ -53,9 +55,7 @@
           <th class="p-4 text-center">Actions</th>
         </tr>
         </thead>
-        <tbody id="review-table-body">
-
-        </tbody>
+        <tbody id="review-table-body"></tbody>
       </table>
       <p id="reviews-empty" class="hidden text-center text-neutral-500 text-sm py-8">No reviews yet.</p>
     </div>
@@ -63,31 +63,47 @@
 
 </div>
 
-
 <div id="edit-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
   <div class="bg-neutral-900 p-8 rounded-3xl w-full max-w-lg border border-white/10 my-10 max-h-[90vh] overflow-y-auto">
     <h2 class="text-xl font-bold text-white mb-6">Edit Product</h2>
     <form id="edit-form" class="space-y-4">
       <input type="hidden" id="edit-id">
 
-      <input type="text" id="edit-title" class="w-full bg-black p-3 rounded-lg border border-white/10 text-white" placeholder="Title">
+      <input type="text" id="edit-title" required class="w-full bg-black p-3 rounded-lg border border-white/10 text-white" placeholder="Title">
       <input type="text" id="edit-brand" class="w-full bg-black p-3 rounded-lg border border-white/10 text-white" placeholder="Brand">
 
       <select id="edit-category" class="w-full bg-black p-3 rounded-lg border border-white/10 text-white outline-none">
         <option value="business">Business Laptops</option>
-        <option value="budget">Student & Budget</option>
+        <option value="budget">Student &amp; Budget</option>
         <option value="gaming">Gaming Laptops</option>
         <option value="apple">Apple / MacBook</option>
         <option value="general">General Laptops</option>
+        <option value="accessories">Accessories &amp; Gadgets</option>
+        <option value="hardware">Hardware &amp; Office Tech</option>
       </select>
 
-      <input type="number" id="edit-price" class="w-full bg-black p-3 rounded-lg border border-white/10 text-white" placeholder="Price">
-      <input type="text" id="edit-cpu" class="w-full bg-black p-3 rounded-lg border border-white/10 text-white" placeholder="CPU">
-      <input type="text" id="edit-ram" class="w-full bg-black p-3 rounded-lg border border-white/10 text-white" placeholder="RAM">
-      <input type="text" id="edit-storage" class="w-full bg-black p-3 rounded-lg border border-white/10 text-white" placeholder="Storage">
+      <input type="number" id="edit-price" required class="w-full bg-black p-3 rounded-lg border border-white/10 text-white" placeholder="Price (PKR)">
 
-      <textarea id="edit-description" rows="4" class="w-full bg-black p-3 rounded-lg border border-white/10 text-white resize-none" placeholder="Product description"></textarea>
+      <div id="edit-laptop-fields" class="space-y-4">
+        <input type="text" id="edit-cpu" class="w-full bg-black p-3 rounded-lg border border-white/10 text-white" placeholder="CPU">
+        <input type="text" id="edit-ram" class="w-full bg-black p-3 rounded-lg border border-white/10 text-white" placeholder="RAM">
+        <input type="text" id="edit-storage" class="w-full bg-black p-3 rounded-lg border border-white/10 text-white" placeholder="Storage">
+      </div>
 
+      <div id="edit-nonlaptop-fields" class="hidden space-y-4 border-t border-white/10 pt-4">
+        <h3 id="edit-nonlaptop-heading" class="text-sky-400 text-xs font-bold uppercase tracking-wider">Accessory Details</h3>
+        <select id="edit-sub_category" class="w-full bg-black p-3 rounded-lg border border-white/10 text-white outline-none"></select>
+        <input type="number" id="edit-original_price" class="w-full bg-black p-3 rounded-lg border border-white/10 text-white" placeholder="Original Price (Optional, PKR)">
+        <input type="text" id="edit-warranty_type" class="w-full bg-black p-3 rounded-lg border border-white/10 text-white" placeholder="Warranty (e.g. 6-Month Brand Warranty)">
+        <input type="text" id="edit-delivery_window" class="w-full bg-black p-3 rounded-lg border border-white/10 text-white" placeholder="Delivery Window (e.g. 2-4 working days)">
+        <label class="flex items-center gap-3 bg-black/60 border border-white/10 rounded-lg px-3 py-2.5 text-sm text-neutral-200 cursor-pointer">
+          <input type="checkbox" id="edit-cod_available" class="w-4 h-4 rounded text-sky-500">
+          Cash on Delivery (COD) Available
+        </label>
+        <textarea id="edit-specs_lines" rows="4" class="w-full bg-black p-3 rounded-lg border border-white/10 text-white resize-none" placeholder="Key Highlights / Specs (One per line)"></textarea>
+      </div>
+
+      <textarea id="edit-description" rows="3" class="w-full bg-black p-3 rounded-lg border border-white/10 text-white resize-none" placeholder="Product description"></textarea>
 
       <div class="space-y-3 pt-2">
         <label class="block text-xs font-bold text-neutral-500 uppercase tracking-wider">Product Images (Direct Links)</label>
@@ -107,7 +123,94 @@
 <script>
   const tbody = document.getElementById('product-table-body');
   const modal = document.getElementById('edit-modal');
+  const editCategorySelect = document.getElementById('edit-category');
+  const editLaptopFields = document.getElementById('edit-laptop-fields');
+  const editNonLaptopFields = document.getElementById('edit-nonlaptop-fields');
+  const editNonLaptopHeading = document.getElementById('edit-nonlaptop-heading');
+  const editSubCategorySelect = document.getElementById('edit-sub_category');
   let allProducts = [];
+
+  const ACCESSORY_SUBCATS = `
+    <optgroup label="Peripherals &amp; Input">
+      <option value="mouse">Mouse</option>
+      <option value="keyboard">Keyboard</option>
+      <option value="mouse-keyboard-combo">Mouse &amp; Keyboard Combo</option>
+      <option value="mousepad">Mousepad</option>
+      <option value="controller">Gaming Controller</option>
+      <option value="webcam">Webcam</option>
+    </optgroup>
+    <optgroup label="Audio &amp; Wearables">
+      <option value="gaming-headset">Gaming Headset</option>
+      <option value="wired-earphones">Wired Earphones</option>
+      <option value="wireless-earbuds">Wireless Earbuds</option>
+      <option value="anc-wireless-earbuds">ANC Wireless Earbuds</option>
+      <option value="speaker">Speaker</option>
+      <option value="smartwatch">Smartwatch</option>
+    </optgroup>
+    <optgroup label="Power &amp; Charging">
+      <option value="power-bank">Power Bank</option>
+      <option value="magsafe-power-bank">MagSafe Power Bank</option>
+      <option value="laptop-power-bank">Laptop Power Bank</option>
+      <option value="fast-charger">Fast Charger</option>
+      <option value="laptop-charger">Laptop Charger / Adapter</option>
+      <option value="cable">Cable / Converter</option>
+      <option value="usb-hub">USB Hub / Dock</option>
+    </optgroup>
+    <optgroup label="Bags, Cooling &amp; Stands">
+      <option value="laptop-bag">Laptop Bag / Sleeve</option>
+      <option value="cooling-pad">Cooling Pad</option>
+      <option value="laptop-stand">Laptop Stand</option>
+      <option value="laptop-stand-hub">Laptop Stand &amp; Hub</option>
+      <option value="sim-adapter">SIM Adapter</option>
+      <option value="other">Other Accessory</option>
+    </optgroup>
+  `;
+
+  const HARDWARE_SUBCATS = `
+    <optgroup label="Displays &amp; Office Tech">
+      <option value="monitor">Monitor (LED / LCD / Gaming)</option>
+      <option value="printer">Printer</option>
+      <option value="projector">Projector</option>
+    </optgroup>
+    <optgroup label="PC Components">
+      <option value="graphics-card">Graphics Card (GPU)</option>
+      <option value="processor">Processor (CPU)</option>
+      <option value="motherboard">Motherboard</option>
+      <option value="ram">RAM / Memory</option>
+      <option value="ssd-storage">SSD / Hard Drive</option>
+      <option value="power-supply">Power Supply (PSU)</option>
+      <option value="casing">PC Casing</option>
+    </optgroup>
+    <optgroup label="Networking &amp; Others">
+      <option value="router">WiFi Router</option>
+      <option value="networking">Networking Gear</option>
+      <option value="other">Other Hardware</option>
+    </optgroup>
+  `;
+
+  function toggleEditFields(selectedSubCat) {
+    const cat = editCategorySelect.value;
+    const isAccessory = cat === 'accessories';
+    const isHardware = cat === 'hardware';
+    const isNonLaptop = isAccessory || isHardware;
+
+    editLaptopFields.classList.toggle('hidden', isNonLaptop);
+    editNonLaptopFields.classList.toggle('hidden', !isNonLaptop);
+
+    if (isAccessory) {
+      editNonLaptopHeading.textContent = 'Accessory Details';
+      editSubCategorySelect.innerHTML = ACCESSORY_SUBCATS;
+    } else if (isHardware) {
+      editNonLaptopHeading.textContent = 'Hardware & Office Tech Details';
+      editSubCategorySelect.innerHTML = HARDWARE_SUBCATS;
+    }
+
+    if (isNonLaptop && selectedSubCat) {
+      editSubCategorySelect.value = selectedSubCat;
+    }
+  }
+
+  editCategorySelect.addEventListener('change', () => toggleEditFields());
 
   function escapeHtml(str) {
     if (str === null || str === undefined) return '';
@@ -124,15 +227,20 @@
     allProducts = await res.json();
 
     tbody.innerHTML = allProducts.map(p => `
-            <tr class="border-b border-white/5 hover:bg-white/5">
-                <td class="p-4 font-semibold text-white">${escapeHtml(p.title)}</td>
-                <td class="p-4 font-mono">${p.price}</td>
-                <td class="p-4 flex gap-3 justify-center">
-                    <button onclick='openEdit(${p.id})' class="text-indigo-400 hover:text-white transition-colors"><i class="fas fa-edit"></i></button>
-                    <button onclick="deleteProduct(${p.id})" class="text-red-400 hover:text-white transition-colors"><i class="fas fa-trash"></i></button>
-                </td>
-            </tr>
-        `).join('');
+      <tr class="border-b border-white/5 hover:bg-white/5">
+        <td class="p-4 font-semibold text-white">${escapeHtml(p.title)}</td>
+        <td class="p-4">
+          <span class="px-2 py-0.5 text-[11px] font-bold uppercase rounded bg-white/5 border border-white/10 text-neutral-300">
+            ${escapeHtml(p.category || 'general')}
+          </span>
+        </td>
+        <td class="p-4 font-mono">${p.price}</td>
+        <td class="p-4 flex gap-3 justify-center">
+          <button onclick='openEdit(${p.id})' class="text-indigo-400 hover:text-white transition-colors"><i class="fas fa-edit"></i></button>
+          <button onclick="deleteProduct(${p.id})" class="text-red-400 hover:text-white transition-colors"><i class="fas fa-trash"></i></button>
+        </td>
+      </tr>
+    `).join('');
   }
 
   async function deleteProduct(id) {
@@ -155,6 +263,22 @@
     document.getElementById('edit-storage').value = p.storage || '';
     document.getElementById('edit-description').value = p.description || '';
 
+    document.getElementById('edit-original_price').value = p.original_price || '';
+    document.getElementById('edit-warranty_type').value = p.warranty_type || '';
+    document.getElementById('edit-delivery_window').value = p.delivery_window || '2-4 working days';
+    document.getElementById('edit-cod_available').checked = Number(p.cod_available) !== 0;
+
+    let specsText = '';
+    try {
+      const parsed = typeof p.specs_json === 'string' ? JSON.parse(p.specs_json) : p.specs_json;
+      if (Array.isArray(parsed)) specsText = parsed.join('\n');
+    } catch (e) {
+      specsText = '';
+    }
+    document.getElementById('edit-specs_lines').value = specsText;
+
+    toggleEditFields(p.sub_category || '');
+
     let media = [];
     try {
       media = typeof p.media_url === 'string' ? JSON.parse(p.media_url) : (p.media_url || []);
@@ -174,6 +298,8 @@
   document.getElementById('edit-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const id = document.getElementById('edit-id').value;
+    const category = document.getElementById('edit-category').value;
+    const isNonLaptop = category === 'accessories' || category === 'hardware';
 
     let galleryArray = [];
     ['edit-image_1', 'edit-image_2', 'edit-image_3'].forEach(fieldId => {
@@ -181,17 +307,39 @@
       if (val) galleryArray.push({ type: 'image', url: val });
     });
 
-    const updated = {
-      title: document.getElementById('edit-title').value,
-      brand: document.getElementById('edit-brand').value,
-      category: document.getElementById('edit-category').value,
-      price: document.getElementById('edit-price').value,
-      cpu: document.getElementById('edit-cpu').value,
-      ram: document.getElementById('edit-ram').value,
-      storage: document.getElementById('edit-storage').value,
-      description: document.getElementById('edit-description').value,
+    let updated = {
+      title: document.getElementById('edit-title').value.trim(),
+      brand: document.getElementById('edit-brand').value.trim(),
+      category: category,
+      price: parseFloat(document.getElementById('edit-price').value),
+      description: document.getElementById('edit-description').value.trim(),
       media_url: JSON.stringify(galleryArray)
     };
+
+    if (isNonLaptop) {
+      const origPriceRaw = document.getElementById('edit-original_price').value.trim();
+      const specsArray = document.getElementById('edit-specs_lines').value
+              .split('\n')
+              .map(line => line.trim())
+              .filter(Boolean);
+
+      updated = {
+        ...updated,
+        sub_category: document.getElementById('edit-sub_category').value,
+        original_price: origPriceRaw ? parseFloat(origPriceRaw) : null,
+        warranty_type: document.getElementById('edit-warranty_type').value.trim(),
+        delivery_window: document.getElementById('edit-delivery_window').value.trim() || '2-4 working days',
+        cod_available: document.getElementById('edit-cod_available').checked ? 1 : 0,
+        specs_json: JSON.stringify(specsArray)
+      };
+    } else {
+      updated = {
+        ...updated,
+        cpu: document.getElementById('edit-cpu').value,
+        ram: document.getElementById('edit-ram').value,
+        storage: document.getElementById('edit-storage').value
+      };
+    }
 
     await fetch(`${API_BASE_URL}/api/products/${id}`, {
       method: 'PUT',
@@ -224,16 +372,16 @@
       reviewsEmpty.classList.add('hidden');
 
       reviewTbody.innerHTML = reviews.map(r => `
-            <tr class="border-b border-white/5 hover:bg-white/5 align-top">
-                <td class="p-4 font-semibold text-white">${escapeHtml(r.product_title)}</td>
-                <td class="p-4">${escapeHtml(r.customer_name)}</td>
-                <td class="p-4">${starsHtml(r.rating)}</td>
-                <td class="p-4 text-neutral-400 max-w-xs">${escapeHtml(r.comment)}</td>
-                <td class="p-4 text-center">
-                    <button onclick="deleteReview(${r.id})" class="text-red-400 hover:text-white transition-colors"><i class="fas fa-trash"></i></button>
-                </td>
-            </tr>
-        `).join('');
+        <tr class="border-b border-white/5 hover:bg-white/5 align-top">
+          <td class="p-4 font-semibold text-white">${escapeHtml(r.product_title)}</td>
+          <td class="p-4">${escapeHtml(r.customer_name)}</td>
+          <td class="p-4">${starsHtml(r.rating)}</td>
+          <td class="p-4 text-neutral-400 max-w-xs">${escapeHtml(r.comment)}</td>
+          <td class="p-4 text-center">
+            <button onclick="deleteReview(${r.id})" class="text-red-400 hover:text-white transition-colors"><i class="fas fa-trash"></i></button>
+          </td>
+        </tr>
+      `).join('');
     } catch (err) {
       console.error("Error loading reviews:", err);
     }
@@ -250,7 +398,6 @@
       alert("Failed to delete review. Please try again.");
     }
   }
-
 
   loadProducts();
   loadReviews();
