@@ -3,6 +3,7 @@ const STORE_NAME = "FTL Traders";
 
 const NON_LAPTOP_CATEGORIES = new Set([
     'accessories',
+    'hardware',
     'projectors',
     'printers',
     'lcd-monitors',
@@ -12,7 +13,6 @@ const NON_LAPTOP_CATEGORIES = new Set([
     'desktop-pcs',
     'gaming-pcs'
 ]);
-
 function escapeHtml(str) {
     if (str === null || str === undefined) return '';
     return String(str)
