@@ -50,7 +50,7 @@ function resolveProductImage(product) {
 
 
 let products = [];
-let cart = [];
+let cart = JSON.parse(localStorage.getItem('ftl_cart') || '[]');
 let compareList = [];
 
 
@@ -329,12 +329,14 @@ window.addToCart = (productId) => {
 
         cartBtn.classList.add('animate-bounce');
         setTimeout(() => cartBtn.classList.remove('animate-bounce'), 1000);
+        localStorage.setItem('ftl_cart', JSON.stringify(cart));
     }
 };
 
 window.removeFromCart = (index) => {
     cart.splice(index, 1);
     updateCartUI();
+    localStorage.setItem('ftl_cart', JSON.stringify(cart));
 };
 
 function updateCartUI() {
